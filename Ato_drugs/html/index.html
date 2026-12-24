@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Ato // Drug Ops</title>
+<style>html, body, #app { background: rgba(0,0,0,0) !important; }</style>
+<link rel="stylesheet" href="style.css?v=6" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<div id="interactPrompt" class="interact-prompt hidden" data-type="harvest">
+  <span class="interact-key">E</span>
+  <span class="interact-label" id="interactLabel">Interagir</span>
+</div>
+
+<div id="pointMarkers"></div>
+
+<div id="propPlacementHud" class="prop-placement-hud hidden">
+  <div class="pph-title">Positionnement du prop</div>
+  <div class="pph-row">
+    <div><span class="key">&uarr; &darr; &larr; &rarr;</span>Deplacer</div>
+    <div><span class="key">Page Haut</span><span class="key">Page Bas</span>Hauteur</div>
+    <div><span class="key">Origine</span><span class="key">Fin</span>Rotation</div>
+    <div><span class="key">Maj</span>Ajustement fin</div>
+  </div>
+  <div class="pph-row">
+    <div><span class="key">Entree</span>Valider</div>
+    <div><span class="key">Retour arriere</span>Annuler</div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="wrap">
+
+    <!-- ============ HEADER GLOBAL ============ -->
+    <header class="top-header">
+      <button id="themeBtn" class="theme-btn" type="button" title="Basculer clair / sombre">
+        <svg viewBox="0 0 24 24" class="icon"><use href="#ic-moon"/></svg>
+      </button>
+
+      <div class="header-right">
+        <div class="player-tag">
+          <span class="player-name" id="playerName">-</span>
+          <span class="player-id" id="playerId">ID: -</span>
+        </div>
+        <div class="avatar" id="playerAvatar">A</div>
+        <button id="closeBtn" class="close-btn" title="Fermer (ECHAP)">&times;</button>
+      </div>
+    </header>
+
+    <div class="body">
+
+      <!-- ============ SIDEBAR ============ -->
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">N</span>
+          <div class="brand-text">
+            <h1>Ato <span>DRUG OPS</span></h1>
+          </div>
+        </div>
+
+        <nav class="side-nav">
+          <div class="nav-label">Main</div>
+          <button class="tab active" data-tab="dashboard">
+            <svg viewBox="0 0 24 24" class="icon"><use href="#ic-grid"/></svg>
+            Dashboard
+          </button>
+          <button class="tab" data-tab="settings">
+            <svg viewBox="0 0 24 24" class="icon"><use href="#ic-gear"/></svg>
+            Settings
+          </button>
+          <button class="tab" data-tab="webhooks">
+            <svg viewBox="0 0 24 24" class="icon"><use href="#ic-webhook"/></svg>
+            Webhooks
+          </button>
+
+          <div class="nav-label">Features</div>
+          <button class="tab" data-tab="harvest">
+            <svg viewBox="0 0 24 24" class="icon"><use href="#ic-leaf"/></svg>
+            Harvesting Zones
+            <span class="nav-count" id="navCountHarvest">0</span>
+          </button>
+          <button class="tab" data-tab="process">
+            <svg viewBox="0 0 24 24" class="icon"><use href="#ic-flask"/></svg>
+            Processing Zones
+            <span class="nav-count" id="navCountProcess">0</span>
+          </button>
+          <button class="tab" data-tab="sell">
+            <svg viewBox="0 0 24 24" class="icon"><use href="#ic-suit"/></svg>
+            Selling Zones
+            <span class="nav-count" id="navCountSell">0</span>
+          </button>
+          <button class="tab" data-tab="items">
+            <svg viewBox="0 0 24 24" class="icon"><use href="#ic-package"/></svg>
+            Items
+            <span class="nav-count" id="navCountItems">0</span>
+          </button>
+          <button class="tab tab-danger" data-tab="props">
+            <svg viewBox="0 0 24 24" class="icon"><use href="#ic-warning"/></svg>
+            Props illegaux
+            <span class="nav-count" id="navCountProps">0</span>
+          </button>
+
+          <div class="nav-label">Animations</div>
+          <button class="tab" data-tab="animations">
+            <svg viewBox="0 0 24 24" class="icon"><use href="#ic-anim"/></svg>
+            Personnalisation
+          </button>
+        </nav>
+      </aside>
+
+      <!-- ============ MAIN ============ -->
+      <main class="main">
+
+        <!-- ============ DASHBOARD ============ -->
+        <section id="tab-dashboard" class="tab-panel active">
+          <div class="topbar">
+            <h2>Dashboard</h2>
+            <div class="timeframe">
+              <label for="timeframeSelect">Time frame:</label>
+              <select id="timeframeSelect">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Drugs Processed</span>
+                <span class="stat-card-icon"><svg viewBox="0 0 24 24"><use href="#ic-box"/></svg></span>
+              </div>
+              <div class="stat-card-value" id="statProcessed">0</div>
+              <span class="stat-card-pill" id="statProcessedDelta">-</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Drugs Sold</span>
+                <span class="stat-card-icon"><svg viewBox="0 0 24 24"><use href="#ic-dollar"/></svg></span>
+              </div>
+              <div class="stat-card-value" id="statSold">0</div>
+              <span class="stat-card-pill" id="statSoldDelta">-</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Top Selling Drug</span>
+                <span class="stat-card-icon"><svg viewBox="0 0 24 24"><use href="#ic-badge"/></svg></span>
+              </div>
+              <div class="stat-card-value stat-card-value-text" id="statTopDrug">-</div>
+              <span class="stat-card-pill" id="statTopDrugSub">Aucune vente</span>
+            </div>
+          </div>
+
+          <div class="panel-box chart-box">
+            <div class="panel-box-head">
+              <div>
+                <h3>Performance Overview</h3>
+                <p>Suivi de l'activite reelle des joueurs</p>
+              </div>
+            </div>
+            <div id="chartWrap" class="chart-wrap"></div>
+          </div>
+        </section>
+
+        <!-- ============ SETTINGS ============ -->
+        <section id="tab-settings" class="tab-panel">
+          <div class="topbar">
+            <h2>Settings</h2>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <div>
+                <h3>Alerte police aleatoire</h3>
+                <p>Chance qu'une action declenche une alerte visible par les joueurs des jobs choisis ci-dessous</p>
+              </div>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="policeEnabled" />
+              <span>Activer les alertes police</span>
+            </label>
+            <div class="police-chance-grid">
+              <div class="police-chance-item">
+                <label>Recolte (%)</label>
+                <input type="number" id="policeChanceHarvest" min="0" max="100" value="8" />
+              </div>
+              <div class="police-chance-item">
+                <label>Traitement (%)</label>
+                <input type="number" id="policeChanceProcess" min="0" max="100" value="15" />
+              </div>
+              <div class="police-chance-item">
+                <label>Vente (%)</label>
+                <input type="number" id="policeChanceSell" min="0" max="100" value="25" />
+              </div>
+            </div>
+            <label class="police-jobs-label">Jobs alertes</label>
+            <div class="job-tags" id="policeJobTags"></div>
+            <div class="job-add-row">
+              <input type="text" id="policeJobInput" placeholder="ex: sheriff" autocomplete="off" />
+              <button id="policeJobAddBtn" class="btn btn-ghost" type="button">
+                <svg viewBox="0 0 24 24" class="icon"><use href="#ic-plus"/></svg>
+                Ajouter
+              </button>
+            </div>
+            <button id="savePoliceBtn" class="btn btn-primary" style="margin-top:14px;">
+              <svg viewBox="0 0 24 24" class="icon"><use href="#ic-plus"/></svg>
+              Enregistrer
+            </button>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <div>
+                <h3>Configuration actuelle</h3>
+                <p>Lecture seule - modifiable dans config.lua</p>
+              </div>
+            </div>
+            <div id="settingsList" class="settings-grid"></div>
+          </div>
+        </section>
+
+        <!-- ============ WEBHOOKS ============ -->
+        <section id="tab-webhooks" class="tab-panel">
+          <div class="topbar">
+            <h2>Webhooks</h2>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <div>
+                <h3>Logs Discord par categorie</h3>
+                <p>Une URL de webhook differente pour chaque type de log. Laisse un champ vide pour desactiver ces logs.</p>
+              </div>
+            </div>
+
+            <div class="webhook-cat-row">
+              <div class="webhook-cat-label">
+                <span class="webhook-cat-title">Parametres</span>
+                <span class="webhook-cat-desc">Modifications faites dans le panel : webhooks, animations, alerte police, marche recalcule...</span>
+              </div>
+              <input type="text" id="webhookInput-params" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" />
+            </div>
+
+            <div class="webhook-cat-row">
+              <div class="webhook-cat-label">
+                <span class="webhook-cat-title">Drogues</span>
+                <span class="webhook-cat-desc">Creation / modification / suppression d'un point de recolte, traitement ou vente</span>
+              </div>
+              <input type="text" id="webhookInput-drugs" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" />
+            </div>
+
+            <div class="webhook-cat-row">
+              <div class="webhook-cat-label">
+                <span class="webhook-cat-title">Items</span>
+                <span class="webhook-cat-desc">Creation / modification / suppression d'un item</span>
+              </div>
+              <input type="text" id="webhookInput-items" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" />
+            </div>
+
+            <div class="webhook-cat-row">
+              <div class="webhook-cat-label">
+                <span class="webhook-cat-title">Props illegaux</span>
+                <span class="webhook-cat-desc">Placement / modification / suppression d'un prop persistant</span>
+              </div>
+              <input type="text" id="webhookInput-props" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" />
+            </div>
+
+            <div class="webhook-cat-row">
+              <div class="webhook-cat-label">
+                <span class="webhook-cat-title">Actions joueurs</span>
+                <span class="webhook-cat-desc">Recolte, traitement et vente effectues par les joueurs</span>
+              </div>
+              <input type="text" id="webhookInput-actions" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" />
+            </div>
+
+            <button id="saveWebhooksBtn" class="btn btn-primary" style="margin-top:14px;">
+              <svg viewBox="0 0 24 24" class="icon"><use href="#ic-plus"/></svg>
+              Enregistrer les webhooks
+            </button>
+            <p id="webhooksStatus" class="webhook-status"></p>
+          </div>
+        </section>
+
+        <!-- ============ HARVESTING ZONES ============ -->
+        <section id="tab-harvest" class="tab-panel">
+          <div class="topbar">
+            <h2>Harvesting Zones</h2>
+          </div>
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <div>
+                <h3>Points de recolte</h3>
+                <p>Le joueur obtient un item</p>
+              </div>
+              <button class="btn btn-primary" data-new-point="harvest">
+                <svg viewBox="0 0 24 24" class="icon"><use href="#ic-plus"/></svg>
+                Nouveau point ici
+              </button>
+            </div>
+            <div id="harvestList" class="grid"></div>
+          </div>
+        </section>
+
+        <!-- ============ PROCESSING ZONES ============ -->
+        <section id="tab-process" class="tab-panel">
+          <div class="topbar">
+            <h2>Processing Zones</h2>
+          </div>
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <div>
+                <h3>Points de traitement</h3>
+                <p>Transforme un item en un autre</p>
+              </div>
+              <button class="btn btn-primary" data-new-point="process">
+                <svg viewBox="0 0 24 24" class="icon"><use href="#ic-plus"/></svg>
+                Nouveau point ici
+              </button>
+            </div>
+            <div id="processList" class="grid"></div>
+          </div>
+        </section>
+
+        <!-- ============ SELLING ZONES ============ -->
+        <section id="tab-sell" class="tab-panel">
+          <div class="topbar">
+            <h2>Selling Zones</h2>
+          </div>
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <div>
+                <h3>Points de vente</h3>
+                <p>Echange un item contre de l'argent</p>
+              </div>
+              <button class="btn btn-primary" data-new-point="sell">
+                <svg viewBox="0 0 24 24" class="icon"><use href="#ic-plus"/></svg>
+                Nouveau point ici
+              </button>
+            </div>
+            <div id="sellList" class="grid"></div>
+          </div>
+        </section>
+
+        <!-- ============ ANIMATIONS ============ -->
+        <section id="tab-animations" class="tab-panel">
+          <div class="topbar">
+            <h2>Animations</h2>
+          </div>
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <div>
+                <h3>Animation jouee pendant l'action</h3>
+                <p>Choisis un scenario predefini ou saisis le nom exact d'un scenario GTA V</p>
+              </div>
+            </div>
+            <div id="animGrid" class="anim-grid"></div>
+            <button id="saveAnimationsBtn" class="btn btn-primary anim-save-btn">
+              <svg viewBox="0 0 24 24" class="icon"><use href="#ic-plus"/></svg>
+              Enregistrer les animations
+            </button>
+          </div>
+        </section>
+
+        <!-- ============ ITEMS ============ -->
+        <section id="tab-items" class="tab-panel">
+          <div class="topbar">
+            <h2>Items</h2>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <div>
+                <h3>Marche dynamique</h3>
+                <p>Multiplicateur de prix actuel par item vendable, fluctue automatiquement</p>
+              </div>
+              <button id="forceMarketBtn" class="btn btn-ghost">
+                <svg viewBox="0 0 24 24" class="icon"><use href="#ic-dollar"/></svg>
+                Forcer une fluctuation
+              </button>
+            </div>
+            <div id="marketList" class="grid grid-items"></div>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <div>
+                <h3>Liste des items</h3>
+                <p>Ces items apparaissent dans les listes deroulantes des points</p>
+              </div>
+              <button id="newItemBtn" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" class="icon"><use href="#ic-plus"/></svg>
+                Nouvel item
+              </button>
+            </div>
+            <div id="itemsList" class="grid grid-items"></div>
+          </div>
+        </section>
+
+        <!-- ============ PROPS PERSISTANTS ============ -->
+        <section id="tab-props" class="tab-panel">
+          <div class="topbar">
+            <h2>Props illegaux</h2>
+          </div>
+
+          <div class="warning-banner">
+            <svg viewBox="0 0 24 24" class="warning-icon"><use href="#ic-warning"/></svg>
+            <p>
+              <strong>PROPS PERSISTANTS.</strong>
+              Ces objets (plants de weed, tables de coupe, labos, barils, etc.) restent en jeu <strong>en permanence</strong>,
+              meme apres un redemarrage de la ressource ou du serveur. Ils ne disparaissent <strong>jamais</strong> tout seuls.
+              Le <strong>seul moyen</strong> de les retirer est de les supprimer depuis ce panel.
+            </p>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <div>
+                <h3>Props places</h3>
+                <p>N'importe quel prop GTA V : plants, tables, sacs, barils, labos...</p>
+              </div>
+              <button class="btn btn-primary" id="newPropBtn">
+                <svg viewBox="0 0 24 24" class="icon"><use href="#ic-plus"/></svg>
+                Nouveau prop ici
+              </button>
+            </div>
+            <div id="propsList" class="grid"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ PANNEAU LATERAL FORMULAIRE POINT ============ -->
+  <div id="pointForm" class="side-panel">
+    <div class="side-header">
+      <h2 id="pointFormTitle">Nouveau point</h2>
+      <button class="side-close" data-close-form="point">&times;</button>
+    </div>
+
+    <div class="side-body">
+      <input type="hidden" id="p-id" />
+
+      <label>Nom du point</label>
+      <input type="text" id="p-label" placeholder="Champ de Cannabis - Sandy" />
+
+      <label>Type de point</label>
+      <div class="type-picker" id="typePicker">
+        <button type="button" class="type-card" data-type="harvest">
+          <span class="type-card-icon"><svg viewBox="0 0 24 24"><use href="#ic-leaf"/></svg></span>
+          <span class="type-card-label">Recolte</span>
+          <span class="type-card-sub">Obtient un item</span>
+        </button>
+        <button type="button" class="type-card" data-type="process">
+          <span class="type-card-icon"><svg viewBox="0 0 24 24"><use href="#ic-flask"/></svg></span>
+          <span class="type-card-label">Traitement</span>
+          <span class="type-card-sub">Transforme un item</span>
+        </button>
+        <button type="button" class="type-card" data-type="sell">
+          <span class="type-card-icon"><svg viewBox="0 0 24 24"><use href="#ic-suit"/></svg></span>
+          <span class="type-card-label">Vente</span>
+          <span class="type-card-sub">Contre de l'argent</span>
+        </button>
+      </div>
+      <select id="p-type" class="visually-hidden" tabindex="-1">
+        <option value="harvest">Recolte (le joueur obtient un item)</option>
+        <option value="process">Traitement (transforme un item en un autre)</option>
+        <option value="sell">Vente (echange un item contre de l'argent)</option>
+      </select>
+
+      <label>Position</label>
+      <div class="coords-row">
+        <input type="text" id="p-coords" readonly placeholder="Non definie" />
+        <button id="p-useCoords" class="btn btn-ghost" type="button">
+          <svg viewBox="0 0 24 24" class="icon"><use href="#ic-pin"/></svg>
+          Ma position
+        </button>
+      </div>
+
+      <div id="p-block-item">
+        <label id="p-item-label">Item obtenu</label>
+        <select id="p-item"></select>
+
+        <div class="row-2">
+          <div>
+            <label>Quantite min</label>
+            <input type="number" id="p-amountMin" value="1" min="1" />
+          </div>
+          <div>
+            <label>Quantite max</label>
+            <input type="number" id="p-amountMax" value="1" min="1" />
+          </div>
+        </div>
+      </div>
+
+      <div id="p-block-required">
+        <label>Item requis</label>
+        <select id="p-requiredItem"></select>
+
+        <label>Quantite requise</label>
+        <input type="number" id="p-requiredAmount" value="1" min="1" />
+      </div>
+
+      <div id="p-block-price">
+        <label>Prix de vente (par unite, $)</label>
+        <input type="number" id="p-price" value="0" min="0" />
+      </div>
+
+      <label>Duree de l'action (secondes)</label>
+      <input type="number" id="p-duration" value="5" min="1" step="0.5" />
+      <div class="bar bar-mini"><div class="bar-fill" id="barPreviewDuration"></div></div>
+
+      <label>Recharge / cooldown (secondes)</label>
+      <input type="number" id="p-cooldown" value="5" min="0" step="0.5" />
+      <div class="bar bar-mini"><div class="bar-fill" id="barPreviewCooldown"></div></div>
+
+      <div class="side-actions">
+        <button id="p-delete" class="btn btn-danger">Supprimer</button>
+        <button id="p-save" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PANNEAU LATERAL FORMULAIRE ITEM ============ -->
+  <div id="itemForm" class="side-panel">
+    <div class="side-header">
+      <h2 id="itemFormTitle">Nouvel item</h2>
+      <button class="side-close" data-close-form="item">&times;</button>
+    </div>
+
+    <div class="side-body">
+      <input type="hidden" id="i-originalName" />
+
+      <label>Nom technique (identifiant inventaire)</label>
+      <input type="text" id="i-name" placeholder="weed_leaf" />
+
+      <label>Nom affiche</label>
+      <input type="text" id="i-label" placeholder="Feuille de Cannabis" />
+
+      <div class="side-actions">
+        <button id="i-delete" class="btn btn-danger">Supprimer</button>
+        <button id="i-save" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay"></div>
+
+  <!-- ============ TOAST (remplace alert() - les dialogues natifs JS gelent la NUI FiveM) ============ -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ============ MODALE DE CONFIRMATION (remplace confirm() - meme raison) ============ -->
+  <div id="confirmModal" class="confirm-modal hidden">
+    <div class="confirm-box">
+      <svg viewBox="0 0 24 24" class="confirm-icon"><use href="#ic-warning"/></svg>
+      <p id="confirmModalText">Es-tu sur ?</p>
+      <div class="confirm-modal-actions">
+        <button id="confirmModalCancel" class="btn btn-ghost" type="button">Annuler</button>
+        <button id="confirmModalOk" class="btn btn-danger" type="button">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PANNEAU LATERAL FORMULAIRE PROP (PERSISTANT) ============ -->
+  <div id="propForm" class="side-panel">
+    <div class="side-header">
+      <h2 id="propFormTitle">Nouveau prop</h2>
+      <button class="side-close" data-close-form="prop">&times;</button>
+    </div>
+
+    <div class="side-body">
+      <input type="hidden" id="pr-id" />
+
+      <div class="warning-banner warning-banner-compact">
+        <svg viewBox="0 0 24 24" class="warning-icon"><use href="#ic-warning"/></svg>
+        <p><strong>Persistant :</strong> ce prop ne s'enleve jamais tout seul, meme apres un reboot du serveur. Seul le bouton <strong>Supprimer</strong> ci-dessous peut le retirer.</p>
+      </div>
+
+      <label>Nom du prop (repere interne)</label>
+      <input type="text" id="pr-label" placeholder="Plant de weed - Planque Sandy" />
+
+      <label>Modele predefini</label>
+      <select id="pr-model"></select>
+      <label>Ou nom de modele personnalise</label>
+      <input type="text" id="pr-modelCustom" placeholder="ex: bkr_prop_weed_bin_01a" />
+
+      <label>Position</label>
+      <div class="coords-row">
+        <input type="text" id="pr-coords" readonly placeholder="Non definie" />
+        <button id="pr-useCoords" class="btn btn-ghost" type="button">
+          <svg viewBox="0 0 24 24" class="icon"><use href="#ic-pin"/></svg>
+          Ma position
+        </button>
+      </div>
+      <button id="pr-adjust" class="btn btn-ghost" type="button" style="width:100%; justify-content:center; margin-top:8px;">
+        <svg viewBox="0 0 24 24" class="icon"><use href="#ic-target"/></svg>
+        Positionner / tourner en jeu
+      </button>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="pr-freeze" checked />
+        <span>Figer le prop (immobile, pas de physique)</span>
+      </label>
+
+      <div class="side-actions">
+        <button id="pr-delete" class="btn btn-danger">Supprimer definitivement</button>
+        <button id="pr-save" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SPRITES ICONES ============ -->
+  <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="ic-warning" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.5 22 20.5H2Z"/>
+        <path d="M12 9.7v4.6"/>
+        <circle cx="12" cy="17.6" r="0.15" fill="currentColor" stroke="currentColor" stroke-width="2.2"/>
+      </g>
+      <g id="ic-leaf" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21c-4.5 0-8-3.5-8-9 0-6 5-9 12-10 1 7-1 12-4 15-1.3 1.3-2.6 2-4 2Z"/>
+        <path d="M5 21c3-3.5 6-7.5 10-13"/>
+      </g>
+      <g id="ic-flask" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9.5 2.5h5"/>
+        <path d="M10.2 2.5v6.7L4.8 17.6a2.1 2.1 0 0 0 1.8 3.2h10.8a2.1 2.1 0 0 0 1.8-3.2l-5.4-8.4V2.5"/>
+        <path d="M7.6 14.5h8.8"/>
+      </g>
+      <g id="ic-suit" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="7.2" r="3.2"/>
+        <path d="M5.5 21v-1.6a6.5 6.5 0 0 1 6.5-6.5 6.5 6.5 0 0 1 6.5 6.5V21"/>
+        <path d="M10.6 13.4 12 15.6l1.4-2.2" fill="currentColor" stroke="none"/>
+        <path d="M12 15.6 11 21h2l-1-5.4Z" fill="currentColor" stroke="none"/>
+      </g>
+      <g id="ic-package" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 7.5 12 3 3 7.5l9 4.5 9-4.5Z"/>
+        <path d="M3 7.5v9L12 21l9-4.5v-9"/>
+        <path d="M12 12v9"/>
+      </g>
+      <g id="ic-plus" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14"/>
+      </g>
+      <g id="ic-pin" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21s7-6.5 7-11.5A7 7 0 0 0 5 9.5C5 14.5 12 21 12 21Z"/>
+        <circle cx="12" cy="9.5" r="2.3"/>
+      </g>
+      <g id="ic-edit" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/>
+      </g>
+      <g id="ic-target" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8"/>
+        <circle cx="12" cy="12" r="3.2"/>
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+      </g>
+      <g id="ic-moon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/>
+      </g>
+      <g id="ic-grid" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="8" height="8" rx="1.6"/>
+        <rect x="13" y="3" width="8" height="8" rx="1.6"/>
+        <rect x="3" y="13" width="8" height="8" rx="1.6"/>
+        <rect x="13" y="13" width="8" height="8" rx="1.6"/>
+      </g>
+      <g id="ic-gear" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3.1"/>
+        <path d="M19.4 13.5a1.7 1.7 0 0 0 .34 1.87l.06.06a2.05 2.05 0 1 1-2.9 2.9l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55v.17a2.05 2.05 0 1 1-4.1 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2.05 2.05 0 1 1-2.9-2.9l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H2.6a2.05 2.05 0 1 1 0-4.1h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2.05 2.05 0 1 1 2.9-2.9l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1-1.55V2.6a2.05 2.05 0 1 1 4.1 0v.09a1.7 1.7 0 0 0 1 1.55h.08a1.7 1.7 0 0 0 1.87-.34l.06-.06a2.05 2.05 0 1 1 2.9 2.9l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.55 1h.17a2.05 2.05 0 1 1 0 4.1h-.09a1.7 1.7 0 0 0-1.55 1Z"/>
+      </g>
+      <g id="ic-box" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 7.5 12 3 3 7.5l9 4.5 9-4.5Z"/>
+        <path d="M3 7.5v9L12 21l9-4.5v-9"/>
+        <path d="M12 12v9"/>
+      </g>
+      <g id="ic-dollar" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2v20"/>
+        <path d="M16.5 6.5c0-1.9-2-3-4.5-3s-4.5 1.2-4.5 3.2c0 4 9 2 9 6 0 2-2 3.3-4.5 3.3S7.5 15 7.5 13.1"/>
+      </g>
+      <g id="ic-badge" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8.5" r="5.2"/>
+        <path d="M8.3 13 6.5 21l5.5-3 5.5 3-1.8-8"/>
+      </g>
+      <g id="ic-anim" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M10 8.3v7.4l6.2-3.7Z" fill="currentColor" stroke="none"/>
+      </g>
+      <g id="ic-webhook" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="15.5" r="3"/>
+        <circle cx="17" cy="6" r="3"/>
+        <circle cx="15" cy="18" r="3"/>
+        <path d="M8.6 14 14 7.4"/>
+        <path d="M8.9 16.6h5.4"/>
+      </g>
+    </defs>
+  </svg>
+
+</div>
+
+<script src="script.js?v=6"></script>
+</body>
+</html>

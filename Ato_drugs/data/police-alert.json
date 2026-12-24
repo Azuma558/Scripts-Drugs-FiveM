@@ -1,0 +1,12 @@
+{
+    "chance": {
+        "sell": 100,
+        "process": 100,
+        "harvest": 100
+    },
+    "enabled": true,
+    "jobs": [
+        "police",
+        "sheriff"
+    ]
+}

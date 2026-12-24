@@ -1,0 +1,61 @@
+[
+    {
+        "itemLabel": "Feuille de Cannabis",
+        "price": 0,
+        "id": "pt_1788107381_4992",
+        "coords": {
+            "z": 29.27253723144531,
+            "h": 317.8098754882813,
+            "x": 60.4727897644043,
+            "y": -1343.1837158203126
+        },
+        "amountMax": 1,
+        "amountMin": 1,
+        "label": "Recolte Cannabis",
+        "requiredAmount": 1,
+        "item": "weed_leaf",
+        "type": "harvest",
+        "cooldown": 5000,
+        "duration": 5000
+    },
+    {
+        "itemLabel": "Cannabis Traite",
+        "requiredItem": "weed_leaf",
+        "price": 0,
+        "id": "pt_1788107418_4727",
+        "coords": {
+            "z": 29.25731468200683,
+            "h": 331.3701171875,
+            "x": 62.36131286621094,
+            "y": -1341.186279296875
+        },
+        "amountMin": 1,
+        "type": "process",
+        "requiredItemLabel": "Feuille de Cannabis",
+        "item": "weed_processed",
+        "duration": 5000,
+        "requiredAmount": 1,
+        "label": "Cannabis Traitement",
+        "cooldown": 5000,
+        "amountMax": 1
+    },
+    {
+        "label": "Vente Cannabis",
+        "requiredItem": "weed_processed",
+        "price": 1000000,
+        "id": "pt_1788107542_4768",
+        "coords": {
+            "z": 29.27271652221679,
+            "h": 338.3661804199219,
+            "x": 63.20293807983398,
+            "y": -1338.88037109375
+        },
+        "type": "sell",
+        "amountMin": 1,
+        "requiredAmount": 1,
+        "amountMax": 1,
+        "duration": 5000,
+        "cooldown": 5000,
+        "requiredItemLabel": "Cannabis Traite"
+    }
+]

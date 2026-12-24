@@ -1,0 +1,16 @@
+{
+    "2026-08-31": {
+        "sell": 3,
+        "items": {
+            "Cannabis Traite": 3
+        },
+        "harvest": 5,
+        "process": 3
+    },
+    "2026-09-01": {
+        "sell": 0,
+        "items": [],
+        "harvest": 1,
+        "process": 0
+    }
+}

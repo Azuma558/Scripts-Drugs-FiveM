@@ -1,0 +1,10 @@
+[
+    {
+        "label": "Feuille de Cannabis",
+        "name": "weed_leaf"
+    },
+    {
+        "name": "weed_processed",
+        "label": "Cannabis Traite"
+    }
+]
